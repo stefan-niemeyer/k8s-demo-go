@@ -157,6 +157,12 @@ func healthHandler(w http.ResponseWriter, r *http.Request) {
 // Crash endpoint
 func crashHandler(w http.ResponseWriter, r *http.Request) {
 	log.Printf("Host: %s | Path: %s | Total Requests: %d | Health State: %v | Ready State: %v | App Uptime: %.2f seconds | Log Time: %s\n", host, pathCrash, totalRequests, healthState, readyState, time.Since(startTime).Seconds(), time.Now())
-	http.Error(w, "Unexpected Error Occurred", http.StatusInternalServerError)
-	os.Exit(1)
+	http.Error(w, "{status: \"Unexpected Error Occurred\"}", http.StatusInternalServerError)
+	if flusher, ok := w.(http.Flusher); ok {
+		flusher.Flush()
+	}
+	go func() {
+		time.Sleep(250 * time.Millisecond) // short delay for the network stack
+		os.Exit(1)
+	}()
 }
